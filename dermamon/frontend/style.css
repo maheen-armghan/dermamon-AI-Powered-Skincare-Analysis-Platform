@@ -170,6 +170,19 @@ nav {
     position: relative; 
     box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
     animation: slideDown 0.5s ease-out; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.welcome-banner h1 { 
+    font-size: 2.5rem; 
+    margin-bottom: 0.5rem;
+}
+.welcome-banner p { 
+    font-size: 1.2rem; 
+    opacity: 0.9;
 }
 @keyframes slideDown { 
     from { opacity: 0; transform: translateY(-20px); } 
@@ -372,7 +385,7 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 .game-widget .widget-content {
-    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+    background: linear-gradient(135deg, #4facc9, #6998f0);
     box-shadow: 0 4px 20px rgba(238, 90, 111, 0.4);
     animation: gamePulse 2s ease-in-out infinite;
 }
