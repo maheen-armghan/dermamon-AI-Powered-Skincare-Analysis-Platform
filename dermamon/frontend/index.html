@@ -4,253 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dermamon - Your Skin Companion 🧴</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        :root {
-            --primary: #6366f1; --primary-dark: #4f46e5; --secondary: #ec4899;
-            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
-            --bg-light: #f8fafc; --bg-card: #ffffff; --text-dark: #1e293b;
-            --text-light: #64748b; --border: #e2e8f0;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh; color: var(--text-dark);
-        }
-        
-        nav { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 1rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
-        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-size: 1.8rem; font-weight: bold; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
-        .nav-links { display: flex; gap: 2rem; list-style: none; }
-        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; cursor: pointer; transition: color 0.3s; }
-        .nav-links a:hover { color: var(--primary); }
-        
-        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 0.95rem; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
-        .btn-secondary { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
-        .btn-secondary:hover { background: var(--primary); color: white; }
-        
-        .welcome-banner { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; margin: 2rem auto; max-width: 1400px; border-radius: 16px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: slideDown 0.5s ease-out; }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-        .close-banner { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.2); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
-        
-        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0; }
-        .feature-card { background: var(--bg-card); padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.3s; cursor: pointer; }
-        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
-        .feature-icon { font-size: 3rem; margin-bottom: 1rem; }
-        .feature-card h3 { color: var(--primary); margin-bottom: 1rem; font-size: 1.5rem; }
-        
-        .form-section { background: var(--bg-card); padding: 3rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin: 2rem 0; display: none; }
-        .form-section.active { display: block; animation: fadeIn 0.5s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-        
-        .form-group { margin-bottom: 1.5rem; }
-        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-dark); }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; transition: border-color 0.3s; }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
-        textarea { resize: vertical; min-height: 100px; }
-        
-        .results { background: var(--bg-card); padding: 2rem; border-radius: 16px; margin: 2rem 0; display: none; }
-        .results.active { display: block; animation: fadeIn 0.5s ease-out; }
-        .result-safe { border-left: 4px solid var(--success); }
-        .result-unsafe { border-left: 4px solid var(--danger); }
-        .result-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-        .result-icon { font-size: 3rem; }
-        
-        .confidence-bar { width: 100%; height: 20px; background: var(--border); border-radius: 10px; overflow: hidden; margin: 1rem 0; }
-        .confidence-fill { height: 100%; background: linear-gradient(90deg, var(--success), var(--primary)); transition: width 1s ease-out; }
-        
-        .loading { display: none; text-align: center; padding: 2rem; }
-        .loading.active { display: block; }
-        .spinner { border: 4px solid var(--border); border-top: 4px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .dermamon-avatar { position: fixed; bottom: 20px; left: 20px; width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 999; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .dermamon-avatar:hover { transform: scale(1.1); }
-        
-        .chat-window { position: fixed; bottom: 140px; left: 20px; width: 350px; height: 500px; background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); display: none; flex-direction: column; z-index: 998; }
-        .chat-window.active { display: flex; animation: slideUp 0.3s ease-out; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .chat-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1rem; border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: center; }
-        .chat-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
-        .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; }
-        .chat-message { margin-bottom: 1rem; display: flex; gap: 0.5rem; }
-        .chat-message.user { flex-direction: row-reverse; }
-        .message-bubble { padding: 0.75rem 1rem; border-radius: 16px; max-width: 70%; }
-        .message-bubble.bot { background: var(--bg-light); color: var(--text-dark); }
-        .message-bubble.user { background: var(--primary); color: white; }
-        .chat-input-container { padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
-        .chat-input { flex: 1; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; outline: none; }
-        .chat-send { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; }
-        
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
-        .modal.active { display: flex; }
-        .modal-content { background: white; padding: 2rem; border-radius: 16px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
-        
-        .api-status { position: fixed; top: 70px; right: 20px; background: white; padding: 0.5rem 1rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); font-size: 0.9rem; z-index: 99; }
-        .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.5rem; }
-        .status-online { background: var(--success); }
-        .status-offline { background: var(--danger); }
-        
-        .hidden { display: none !important; }
-        .game-container {
-    background: var(--bg-card);
-    padding: 2rem;
-    border-radius: 16px;
-    margin: 2rem 0;
-    text-align: center;
-    display: none;
-}
-
-.game-container.active {
-    display: block;
-    animation: fadeIn 0.5s ease-out;
-}
-
-.game-canvas {
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
-    cursor: crosshair;
-    max-width: 100%;
-    display: block;
-    margin: 0 auto;
-}
-
-.game-controls {
-    margin-top: 1rem;
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.game-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
-    margin: 1rem 0;
-}
-
-.stat-card {
-    background: var(--bg-light);
-    padding: 1rem;
-    border-radius: 8px;
-    border-left: 4px solid var(--primary);
-}
-
-.stat-value {
-    font-size: 2rem;
-    font-weight: bold;
-    color: var(--primary);
-}
-
-.stat-label {
-    color: var(--text-light);
-    font-size: 0.9rem;
-}
-
-.leaderboard {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-top: 2rem;
-    text-align: left;
-}
-
-.leaderboard h3 {
-    color: var(--primary);
-    margin-bottom: 1rem;
-}
-
-.leaderboard-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.3s;
-}
-
-.leaderboard-item:hover {
-    background: var(--bg-light);
-}
-
-.leaderboard-item:last-child {
-    border-bottom: none;
-}
-
-.leaderboard-rank {
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: var(--primary);
-    width: 40px;
-}
-
-.leaderboard-name {
-    flex: 1;
-    font-weight: 500;
-}
-
-.leaderboard-score {
-    font-weight: bold;
-    color: var(--success);
-}
-
-.medal {
-    font-size: 1.5rem;
-    margin-right: 0.5rem;
-}
-
-@media (max-width: 768px) {
-    .game-canvas {
-        width: 100%;
-        height: auto;
-    }
-}
-        .error-message { background: #fee; border-left: 4px solid var(--danger); padding: 1rem; border-radius: 8px; margin: 1rem 0; color: var(--danger); }
-        .success-message { background: #efe; border-left: 4px solid var(--success); padding: 1rem; border-radius: 8px; margin: 1rem 0; color: var(--success); }
-        
-        @media (max-width: 768px) {
-            .nav-links { display: none; }
-            .welcome-banner h1 { font-size: 1.8rem; }
-            .features { grid-template-columns: 1fr; }
-            .form-section { padding: 1.5rem; }
-            .chat-window { width: calc(100% - 40px); }
-            .dermamon-avatar { width: 80px; height: 80px; font-size: 2.5rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- API Status -->
     <div class="api-status">
         <span class="status-dot status-offline" id="statusDot"></span>
         <span id="statusText">Connecting...</span>
     </div>
 
+    <!-- Navigation -->
     <nav>
         <div class="nav-container">
             <div class="logo" onclick="showSection('home')">🧴 Dermamon</div>
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul class="nav-links">
                 <li><a onclick="showSection('home')">Home</a></li>
-                <li><a onclick="showSection('check')">Skin Check</a></li>
-                <li><a onclick="showSection('reviews')">Reviews</a></li>
-                <li><a onclick="showSection('about')">About</a></li>
+                <li><a onclick="showSection('reviews')">Feedback</a></li>
             </ul>
             <div id="authButtons">
-                <button class="btn btn-secondary" onclick="showModal('login')">Login</button>
-                <button class="btn btn-primary" onclick="showModal('signup')">Sign Up</button>
-                <button class="btn btn-secondary" onclick="continueAsGuest()">Guest</button>
+                <button class="btn btn-secondary" onclick="showModal('login')" id="loginBtn">Login</button>
+                <button class="btn btn-primary" onclick="showModal('signup')" id="signupBtn">Sign Up</button>
+            </div>
+            <div id="userSection" style="display: none;">
+                <span id="userName" style="margin-right: 1rem; font-weight: 600;"></span>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
             </div>
         </div>
     </nav>
 
+    <!-- Mobile Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button class="close-sidebar" onclick="toggleSidebar()">×</button>
+        </div>
+        <ul class="sidebar-links">
+            <li><a onclick="showSection('home'); toggleSidebar();">Home</a></li>
+            <li><a onclick="showSection('reviews'); toggleSidebar();">Feedback</a></li>
+            <li id="sidebarAuth">
+                <a onclick="showModal('login'); toggleSidebar();">Login</a>
+                <a onclick="showModal('signup'); toggleSidebar();">Sign Up</a>
+            </li>
+            <li id="sidebarLogout" style="display: none;">
+                <a onclick="logout(); toggleSidebar();">Logout</a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Welcome Banner -->
     <div class="welcome-banner" id="welcomeBanner">
         <button class="close-banner" onclick="closeBanner()">×</button>
         <h1>🎉 Welcome to Dermamon</h1>
@@ -258,7 +65,8 @@
         <p style="margin-top: 0.5rem;">✨ Chat with Dermamon, check product safety, and play fun games!</p>
     </div>
 
-    <div class="container">
+    <div class="main-content">
+        <!-- Home Section -->
         <section id="homeSection">
             <div class="features">
                 <div class="feature-card" onclick="showProductAnalysis()">
@@ -274,204 +82,318 @@
                 <div class="feature-card" onclick="showAllergyCheck()">
                     <div class="feature-icon">🩺</div>
                     <h3>Allergy Detection</h3>
-                    <p>Upload pictures and get AI-powered analysis with remedies.</p>
+                    <p>Describe symptoms and get AI-powered analysis with remedies.</p>
                 </div>
-<div class="feature-card" onclick="showGame()">
-                        <div class="feature-icon">🎮</div>
-                    <h3>Play with Dermamon</h3>
-                    <p>Have fun and compete on the leaderboard!</p>
+            </div>
+
+            <!-- Product Analysis Form -->
+            <section class="form-section" id="productAnalysisForm">
+                <button class="close-form" onclick="closeForm('productAnalysisForm')">×</button>
+                <h2>🔍 Product Analysis</h2>
+                <form onsubmit="analyzeProduct(event)">
+                    <div class="form-group">
+                        <label>Product Name or Ingredients</label>
+                        <textarea id="productInput" placeholder="Try: 'CeraVe Moisturizing Cream' or 'Water, Glycerin, Niacinamide, Fragrance'" required rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Skin Type</label>
+                        <select id="skinType" required>
+                            <option value="">Select</option>
+                            <option value="normal">Normal</option>
+                            <option value="dry">Dry</option>
+                            <option value="oily">Oily</option>
+                            <option value="sensitive">Sensitive</option>
+                            <option value="acne">Acne-Prone</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Known Allergies (Optional)</label>
+                        <textarea id="allergies" placeholder="e.g., Fragrance, Parabens" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze Product</button>
+                </form>
+            </section>
+
+            <!-- Recommendation Form -->
+            <section class="form-section" id="recommendationForm">
+                <button class="close-form" onclick="closeForm('recommendationForm')">×</button>
+                <h2>✨ Get Recommendations</h2>
+                <form onsubmit="getRecommendations(event)">
+                    <div class="form-group">
+                        <label>Product Type</label>
+                        <select id="productType" required>
+                            <option value="">Select</option>
+                            <option value="cleanser">Cleanser</option>
+                            <option value="moisturizer">Moisturizer</option>
+                            <option value="serum">Serum</option>
+                            <option value="sunscreen">Sunscreen</option>
+                            <option value="toner">Toner</option>
+                            <option value="face_wash">Face Wash</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Skin Type</label>
+                        <select id="recSkinType" required>
+                            <option value="">Select</option>
+                            <option value="dry">Dry</option>
+                            <option value="oily">Oily</option>
+                            <option value="sensitive">Sensitive</option>
+                            <option value="acne">Acne-Prone</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Primary Concern</label>
+                        <select id="skinConcern" required>
+                            <option value="">Select</option>
+                            <option value="acne">Acne</option>
+                            <option value="aging">Anti-Aging</option>
+                            <option value="dryness">Dryness</option>
+                            <option value="sensitivity">Sensitivity</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Get Recommendations</button>
+                </form>
+            </section>
+
+            <!-- Allergy Check Form -->
+            <section class="form-section" id="allergyCheckForm">
+                <button class="close-form" onclick="closeForm('allergyCheckForm')">×</button>
+                <h2>🩺 Allergy Detection</h2>
+                <form onsubmit="analyzeAllergy(event)">
+                    <div class="form-group">
+                        <label>Describe Symptoms</label>
+                        <textarea id="allergySymptoms" placeholder="e.g., Red rash, itching, burning..." rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Suspected Product/Ingredients</label>
+                        <textarea id="suspectedIngredients" placeholder="Product or ingredients..." rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze Allergy</button>
+                </form>
+            </section>
+
+            <!-- Feedback Section -->
+            <section class="form-section" id="reviewsSection">
+                <button class="close-form" onclick="closeForm('reviewsSection')">×</button>
+                <h2>💬 Share Your Feedback</h2>
+                <form onsubmit="submitReview(event)">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="reviewName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email (Optional)</label>
+                        <input type="email" id="reviewEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>How was your experience?</label>
+                        <select id="reviewRating" required>
+                            <option value="">Select</option>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="2">⭐⭐ Below Average</option>
+                            <option value="1">⭐ Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Feedback</label>
+                        <textarea id="reviewText" placeholder="Tell us about your experience with Dermamon..." rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                </form>
+            </section>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing with AI...</p>
+            </div>
+
+            <!-- Results -->
+            <section class="results" id="results">
+                <button class="close-form" onclick="resetForm()">×</button>
+                <div class="result-header">
+                    <div class="result-icon" id="resultIcon">✓</div>
+                    <div>
+                        <h2 id="resultTitle">Analysis Complete</h2>
+                        <p id="resultSubtitle"></p>
+                    </div>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                </div>
+                <p id="confidenceText"></p>
+                <div id="resultDetails"></div>
+                <button class="btn btn-primary" onclick="resetForm()">Check Another</button>
+            </section>
+        </section>
+
+        <!-- About Section -->
+        <section class="about-section">
+            <div class="about-container">
+                <div class="about-header">
+                    <h2>Why Choose Dermamon? 🧴</h2>
+                    <p class="about-subtitle">Your trusted AI-powered skincare companion for safer, smarter beauty choices</p>
+                </div>
+                
+                <div class="about-features">
+                    <div class="about-card">
+                        <div class="about-card-icon">🤖</div>
+                        <h3>AI-Powered Analysis</h3>
+                        <p>Our advanced machine learning models analyze thousands of cosmetic ingredients to provide accurate safety assessments tailored specifically to your unique skin type and concerns.</p>
+                    </div>
+                    
+                    <div class="about-card">
+                        <div class="about-card-icon">🛡️</div>
+                        <h3>Allergy Detection</h3>
+                        <p>Identify potential allergens before they harm your skin. Our intelligent system helps you avoid harmful reactions by analyzing your symptoms and product ingredients.</p>
+                    </div>
+                    
+                    <div class="about-card">
+                        <div class="about-card-icon">📊</div>
+                        <h3>Detailed Reports</h3>
+                        <p>Get comprehensive breakdowns of beneficial and potentially harmful ingredients with clear risk scores, confidence levels, and personalized recommendations for your skin health.</p>
+                    </div>
+                    
+                    <div class="about-card">
+                        <div class="about-card-icon">💬</div>
+                        <h3>Smart Chat Assistant</h3>
+                        <p>Ask Dermamon anything about skincare, products, or ingredients and receive instant expert answers. It's like having a dermatologist in your pocket, available 24/7.</p>
+                    </div>
+                </div>
+
+                <div class="about-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">10,000+</div>
+                        <div class="stat-label">Ingredients Analyzed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Accuracy Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Available Support</div>
+                    </div>
                 </div>
             </div>
         </section>
+    </div>
 
-        <section class="form-section" id="productAnalysisForm">
-            <h2>🔍 Product Analysis</h2>
-            <form onsubmit="analyzeProduct(event)">
-                <div class="form-group">
-                    <label>Product Name or Ingredients</label>
-                    <textarea id="productInput" placeholder="Try: 'CeraVe Moisturizing Cream' or 'Water, Glycerin, Niacinamide, Fragrance'" required rows="4"></textarea>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🧴 Dermamon</h3>
+                    <p>Your intelligent skincare companion</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.8;">Empowering you to make informed decisions about your skin health.</p>
                 </div>
-                <div class="form-group">
-                    <label>Your Skin Type</label>
-                    <select id="skinType" required>
-                        <option value="">Select</option>
-                        <option value="normal">Normal</option>
-                        <option value="dry">Dry</option>
-                        <option value="oily">Oily</option>
-                        <option value="sensitive">Sensitive</option>
-                        <option value="acne">Acne-Prone</option>
-                    </select>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a onclick="showSection('home')">Home</a></li>
+                        <li><a onclick="showSection('reviews')">Feedback</a></li>
+                        <li><a onclick="showProductAnalysis()">Product Analysis</a></li>
+                    </ul>
                 </div>
-                <div class="form-group">
-                    <label>Known Allergies (Optional)</label>
-                    <textarea id="allergies" placeholder="e.g., Fragrance, Parabens" rows="2"></textarea>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: support@dermamon.com</p>
+                    <p>Follow us on social media</p>
                 </div>
-                <button type="submit" class="btn btn-primary">Analyze Product</button>
-            </form>
-        </section>
-
-        <section class="form-section" id="recommendationForm">
-            <h2>✨ Get Recommendations</h2>
-            <form onsubmit="getRecommendations(event)">
-                <div class="form-group">
-                    <label>Skin Type</label>
-                    <select id="recSkinType" required>
-                        <option value="">Select</option>
-                        <option value="dry">Dry</option>
-                        <option value="oily">Oily</option>
-                        <option value="sensitive">Sensitive</option>
-                        <option value="acne">Acne-Prone</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Primary Concern</label>
-                    <select id="skinConcern" required>
-                        <option value="">Select</option>
-                        <option value="acne">Acne</option>
-                        <option value="aging">Anti-Aging</option>
-                        <option value="dryness">Dryness</option>
-                        <option value="sensitivity">Sensitivity</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary">Get Recommendations</button>
-            </form>
-        </section>
-
-        <section class="form-section" id="allergyCheckForm">
-            <h2>🩺 Allergy Detection</h2>
-            <form onsubmit="analyzeAllergy(event)">
-                <div class="form-group">
-                    <label>Describe Symptoms</label>
-                    <textarea id="allergySymptoms" placeholder="e.g., Red rash, itching, burning..." rows="4" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Suspected Product/Ingredients</label>
-                    <textarea id="suspectedIngredients" placeholder="Product or ingredients..." rows="3"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">Analyze Allergy</button>
-            </form>
-        </section>
-
-        <section class="form-section" id="reviewsSection">
-            <h2>⭐ Submit Review</h2>
-            <form onsubmit="submitReview(event)">
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input type="text" id="reviewProductName" required>
-                </div>
-                <div class="form-group">
-                    <label>Rating</label>
-                    <select id="reviewRating" required>
-                        <option value="">Select</option>
-                        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
-                        <option value="4">⭐⭐⭐⭐ Good</option>
-                        <option value="3">⭐⭐⭐ Average</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Review</label>
-                    <textarea id="reviewText" rows="4" required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">Submit</button>
-            </form>
-        </section>
-
-        <section class="game-container" id="gameSection">
-    <h2>🎮 Hit Dermamon with Water Balloons!</h2>
-    <p style="margin-bottom: 1rem; color: var(--text-light);">
-        Click on Dermamon to splash him with water balloons. Score as many points as you can in 60 seconds!
-    </p>
-    
-    <div class="game-stats">
-        <div class="stat-card">
-            <div class="stat-value" id="gameScore">0</div>
-            <div class="stat-label">Score</div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Dermamon. All rights reserved.</p>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-value" id="gameTime">60</div>
-            <div class="stat-label">Time Left</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" id="highScore">0</div>
-            <div class="stat-label">High Score</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" id="gameCombo">0</div>
-            <div class="stat-label">Combo</div>
+    </footer>
+
+    <!-- Draggable Game Corner -->
+    <div class="draggable-widget game-widget" id="gameWidget">
+        <div class="widget-content" onclick="toggleGame()">
+            <span class="widget-emoji">🎮</span>
+            <span class="widget-text">Play!</span>
         </div>
     </div>
 
-    <canvas id="gameCanvas" class="game-canvas" width="800" height="600"></canvas>
-    
-    <div class="game-controls">
-        <button class="btn btn-primary" onclick="startGame()" id="startBtn">Start Game</button>
-        <button class="btn btn-secondary" onclick="pauseGame()" id="pauseBtn" style="display:none;">Pause</button>
-        <button class="btn btn-secondary" onclick="resetGame()">Reset</button>
-        <button class="btn btn-secondary" onclick="toggleLeaderboard()">🏆 Leaderboard</button>
-    </div>
-
-    <div class="leaderboard hidden" id="gameLeaderboard">
-        <h3>🏆 Top Players</h3>
-        <div id="leaderboardList">
-            <div class="leaderboard-item">
-                <span class="leaderboard-rank"><span class="medal">🥇</span>1</span>
-                <span class="leaderboard-name">Loading...</span>
-                <span class="leaderboard-score">0</span>
-            </div>
+    <!-- Game Popup -->
+    <div class="game-popup" id="gamePopup">
+        <div class="game-popup-header">
+            <h3>🎮 Splash Dermamon!</h3>
+            <button class="close-game" onclick="toggleGame()">×</button>
         </div>
-    </div>
-</section>
-
-        <section id="aboutSection" class="hidden">
-            <div class="form-section active">
-                <h2>About Dermamon 🧴</h2>
-                <p style="line-height: 1.8;">
-                    Dermamon is an AI-powered skincare analysis platform using Machine Learning models 
-                    trained on thousands of products to provide personalized safety assessments.
-                </p>
-            </div>
-        </section>
-
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p>Analyzing with AI...</p>
-        </div>
-
-        <section class="results" id="results">
-            <div class="result-header">
-                <div class="result-icon" id="resultIcon">✓</div>
-                <div>
-                    <h2 id="resultTitle">Analysis Complete</h2>
-                    <p id="resultSubtitle"></p>
+        <div class="game-popup-body">
+            <p class="game-instructions">Click on Dermamon to splash him with water! Speed increases over time. Good luck! 💦</p>
+            
+            <div class="game-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="gameScore">0</div>
+                    <div class="stat-label">Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="gameTime">60</div>
+                    <div class="stat-label">Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="highScore">0</div>
+                    <div class="stat-label">Best</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="gameCombo">0</div>
+                    <div class="stat-label">Combo</div>
                 </div>
             </div>
-            <div class="confidence-bar">
-                <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+
+            <canvas id="gameCanvas" class="game-canvas" width="600" height="400"></canvas>
+            
+            <div class="game-controls">
+                <button class="btn btn-primary" onclick="startGame()" id="startBtn">Start Game</button>
+                <button class="btn btn-secondary" onclick="pauseGame()" id="pauseBtn" style="display:none;">Pause</button>
+                <button class="btn btn-secondary" onclick="resetGame()">Reset</button>
+                <button class="btn btn-secondary" onclick="toggleLeaderboard()">🏆</button>
             </div>
-            <p id="confidenceText"></p>
-            <div id="resultDetails"></div>
-            <button class="btn btn-primary" onclick="resetForm()">Check Another</button>
-        </section>
+
+            <div class="leaderboard hidden" id="gameLeaderboard">
+                <h3>🏆 Top Players</h3>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="dermamon-avatar" onclick="toggleChat()">🧴</div>
+    <!-- Draggable Chat Assistant -->
+    <div class="draggable-widget chat-widget" id="chatWidget">
+        <div class="widget-content" onclick="toggleChat()">
+            <div class="widget-icon">💬</div>
+            <div class="widget-info">
+                <div class="widget-title">Chat</div>
+                <div class="widget-subtitle">Ask me!</div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Chat Window -->
     <div class="chat-window" id="chatWindow">
         <div class="chat-header">
-            <h3>Chat with Dermamon</h3>
+            <div>
+                <h3>🧴 Dermamon Assistant</h3>
+                <p style="font-size: 0.85rem; opacity: 0.9;">Your skincare expert</p>
+            </div>
             <button class="chat-close" onclick="toggleChat()">×</button>
         </div>
         <div class="chat-messages" id="chatMessages">
             <div class="chat-message bot">
-                <div class="message-bubble bot">Hi! I'm Dermamon 🧴 Ask me anything about skincare!</div>
+                <div class="message-bubble bot">Hi! I'm Dermamon 🧴 Ask me anything about skincare products and ingredients!</div>
             </div>
         </div>
         <div class="chat-input-container">
-            <input type="text" class="chat-input" id="chatInput" placeholder="Ask me..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask about products or ingredients..." onkeypress="if(event.key==='Enter') sendMessage()">
             <button class="chat-send" onclick="sendMessage()">Send</button>
         </div>
     </div>
 
+    <!-- Modals -->
     <div class="modal" id="loginModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -516,748 +438,10 @@
         </div>
     </div>
 
-    <script>
-        const API_URL = 'http://localhost:5000/api';
-        let userToken = null;
-        let currentUser = null;
-
-        async function checkAPIHealth() {
-            try {
-                const res = await fetch(`${API_URL}/health`);
-                const data = await res.json();
-                document.getElementById('statusDot').className = 'status-dot status-online';
-                document.getElementById('statusText').textContent = 'API Online';
-                return true;
-            } catch {
-                document.getElementById('statusDot').className = 'status-dot status-offline';
-                document.getElementById('statusText').textContent = 'API Offline';
-                return false;
-            }
-        }
-
-        function showError(msg) {
-            const div = document.createElement('div');
-            div.className = 'error-message';
-            div.textContent = msg;
-            document.querySelector('.container').insertBefore(div, document.querySelector('.container').firstChild);
-            setTimeout(() => div.remove(), 5000);
-        }
-
-        function showSuccess(msg) {
-            const div = document.createElement('div');
-            div.className = 'success-message';
-            div.textContent = msg;
-            document.querySelector('.container').insertBefore(div, document.querySelector('.container').firstChild);
-            setTimeout(() => div.remove(), 5000);
-        }
-
-        async function analyzeProduct(e) {
-            e.preventDefault();
-            document.getElementById('loading').classList.add('active');
-            document.getElementById('productAnalysisForm').style.display = 'none';
-
-            try {
-                const res = await fetch(`${API_URL}/predict`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        product: document.getElementById('productInput').value,
-                        skin_type: document.getElementById('skinType').value,
-                        allergies: document.getElementById('allergies').value
-                    })
-                });
-                const data = await res.json();
-                displayResults(data);
-            } catch (err) {
-                showError('Analysis failed. Check if backend is running.');
-                document.getElementById('loading').classList.remove('active');
-                document.getElementById('productAnalysisForm').style.display = 'block';
-            }
-        }
-
-        function displayResults(data) {
-            document.getElementById('loading').classList.remove('active');
-            const results = document.getElementById('results');
-            results.classList.add('active');
-            results.className = 'results active ' + (data.prediction.safe ? 'result-safe' : 'result-unsafe');
-            
-            document.getElementById('resultIcon').textContent = data.prediction.safe ? '✅' : '⚠️';
-            document.getElementById('resultTitle').textContent = data.product_name || 'Analysis Complete';
-            document.getElementById('resultSubtitle').textContent = `${data.prediction.risk_category} Risk`;
-            
-            setTimeout(() => {
-                document.getElementById('confidenceFill').style.width = data.prediction.confidence + '%';
-            }, 100);
-            
-            document.getElementById('confidenceText').textContent = 
-                `Confidence: ${data.prediction.confidence.toFixed(1)}% | Risk: ${data.prediction.risk_score}/100`;
-            
-            let details = `<h3>📊 Analysis</h3>`;
-            details += `<p><strong>Ingredients:</strong> ${data.analysis.total_ingredients}</p>`;
-            details += `<p><strong>Beneficial:</strong> ${data.analysis.beneficial_ingredients.join(', ') || 'None'}</p>`;
-            
-            if (data.analysis.high_risk_ingredients.length > 0) {
-                details += `<p style="color: var(--danger);"><strong>⚠️ High Risk:</strong> ${data.analysis.high_risk_ingredients.join(', ')}</p>`;
-            }
-            
-            if (data.product_details) {
-                details += `<h3>ℹ️ Product Info</h3>`;
-                details += `<p><strong>Brand:</strong> ${data.product_details.brand}</p>`;
-                details += `<p><strong>Category:</strong> ${data.product_details.category}</p>`;
-                details += `<p><strong>Suitable for:</strong> ${data.product_details.suitable_for.join(', ')}</p>`;
-            }
-            
-            details += `<h3>💡 Recommendations</h3><ul>`;
-            data.recommendations.forEach(r => details += `<li>${r}</li>`);
-            details += `</ul>`;
-            
-            document.getElementById('resultDetails').innerHTML = details;
-        }
-
-        async function getRecommendations(e) {
-            e.preventDefault();
-            document.getElementById('loading').classList.add('active');
-            document.getElementById('recommendationForm').style.display = 'none';
-
-            try {
-                const res = await fetch(`${API_URL}/recommend`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        skin_type: document.getElementById('recSkinType').value,
-                        concern: document.getElementById('skinConcern').value
-                    })
-                });
-                const data = await res.json();
-                
-                document.getElementById('loading').classList.remove('active');
-                const results = document.getElementById('results');
-                results.classList.add('active');
-                results.className = 'results active result-safe';
-                
-                document.getElementById('resultIcon').textContent = '✨';
-                document.getElementById('resultTitle').textContent = 'Recommendations';
-                document.getElementById('resultSubtitle').textContent = `For ${data.skin_type} skin`;
-                document.getElementById('confidenceFill').style.width = '0%';
-                document.getElementById('confidenceText').textContent = '';
-                
-                let details = '<div>';
-                data.recommendations.forEach((p, i) => {
-                    details += `<div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                        <h4>${i + 1}. ${p}</h4></div>`;
-                });
-                details += `</div><h3>🌟 Look for:</h3><p>${data.beneficial_ingredients.join(', ')}</p>`;
-                document.getElementById('resultDetails').innerHTML = details;
-            } catch (err) {
-                showError('Failed to get recommendations');
-                document.getElementById('loading').classList.remove('active');
-                document.getElementById('recommendationForm').style.display = 'block';
-            }
-        }
-
-        async function analyzeAllergy(e) {
-            e.preventDefault();
-            document.getElementById('loading').classList.add('active');
-            document.getElementById('allergyCheckForm').style.display = 'none';
-
-            try {
-                const res = await fetch(`${API_URL}/allergy/analyze`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        symptoms: document.getElementById('allergySymptoms').value,
-                        suspected_ingredients: document.getElementById('suspectedIngredients').value})
-                });
-                const data = await res.json();
-                
-                document.getElementById('loading').classList.remove('active');
-                const results = document.getElementById('results');
-                results.classList.add('active');
-                results.className = 'results active result-unsafe';
-                
-                document.getElementById('resultIcon').textContent = '🩺';
-                document.getElementById('resultTitle').textContent = 'Allergy Analysis';
-                document.getElementById('resultSubtitle').textContent = 'AI-Powered Detection';
-                document.getElementById('confidenceFill').style.width = '0%';
-                document.getElementById('confidenceText').textContent = '';
-                
-                let details = `<h3>🔍 Likely Culprits</h3>`;
-                details += `<p>${data.likely_culprits.join(', ')}</p>`;
-                details += `<h3>💊 Remedies</h3>`;
-                data.remedies.forEach(r => {
-                    details += `<p><strong>${r.ingredient}:</strong> ${r.remedy}</p>`;
-                });
-                details += `<h3>📋 General Advice</h3><ul>`;
-                data.general_advice.forEach(a => details += `<li>${a}</li>`);
-                details += `</ul>`;
-                
-                document.getElementById('resultDetails').innerHTML = details;
-            } catch (err) {
-                showError('Allergy analysis failed');
-                document.getElementById('loading').classList.remove('active');
-                document.getElementById('allergyCheckForm').style.display = 'block';
-            }
-        }
-
-        async function submitReview(e) {
-            e.preventDefault();
-            if (!userToken) {
-                showError('Please login to submit reviews');
-                return;
-            }
-            // Implementation for review submission
-            showSuccess('Review submitted successfully!');
-        }
-
-        function toggleChat() {
-            document.getElementById('chatWindow').classList.toggle('active');
-        }
-
-        async function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const msg = input.value.trim();
-            if (!msg) return;
-            
-            addChatMessage(msg, 'user');
-            input.value = '';
-            
-            try {
-                const res = await fetch(`${API_URL}/chat`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({message: msg, user_id: currentUser || 'guest'})
-                });
-                const data = await res.json();
-                addChatMessage(data.response, 'bot');
-            } catch {
-                addChatMessage('Sorry, I\'m having trouble connecting. Please try again!', 'bot');
-            }
-        }
-
-        function addChatMessage(text, sender) {
-            const div = document.createElement('div');
-            div.className = `chat-message ${sender}`;
-            div.innerHTML = `<div class="message-bubble ${sender}">${text}</div>`;
-            document.getElementById('chatMessages').appendChild(div);
-            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
-        }
-
-        function showSection(section) {
-            document.getElementById('homeSection').classList.add('hidden');
-            document.getElementById('aboutSection').classList.add('hidden');
-            document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
-            document.getElementById('results').classList.remove('active');
-            
-            if (section === 'home') {
-                document.getElementById('homeSection').classList.remove('hidden');
-            } else if (section === 'about') {
-                document.getElementById('aboutSection').classList.remove('hidden');
-            } else if (section === 'reviews') {
-                document.getElementById('reviewsSection').classList.add('active');
-            }
-        }
-
-        function showProductAnalysis() {
-            document.getElementById('productAnalysisForm').classList.add('active');
-            document.getElementById('productAnalysisForm').scrollIntoView({behavior: 'smooth'});
-        }
-
-        function showRecommendations() {
-            document.getElementById('recommendationForm').classList.add('active');
-            document.getElementById('recommendationForm').scrollIntoView({behavior: 'smooth'});
-        }
-
-        function showAllergyCheck() {
-            document.getElementById('allergyCheckForm').classList.add('active');
-            document.getElementById('allergyCheckForm').scrollIntoView({behavior: 'smooth'});
-        }
-
-        function resetForm() {
-            document.getElementById('results').classList.remove('active');
-            document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
-            document.getElementById('homeSection').classList.remove('hidden');
-        }
-
-        function closeBanner() {
-            document.getElementById('welcomeBanner').style.display = 'none';
-        }
-
-        function showModal(type) {
-            document.getElementById(type + 'Modal').classList.add('active');
-        }
-
-        function closeModal(type) {
-            document.getElementById(type + 'Modal').classList.remove('active');
-        }
-
-        async function login(e) {
-            e.preventDefault();
-            // Add login API call here
-            showSuccess('Login successful!');
-            closeModal('login');
-        }
-
-        async function signup(e) {
-            e.preventDefault();
-            // Add signup API call here
-            showSuccess('Signup successful!');
-            closeModal('signup');
-        }
-
-        function continueAsGuest() {
-            currentUser = 'guest';
-            showSuccess('Continuing as guest. Some features may be limited.');
-        }
-
-        window.addEventListener('load', checkAPIHealth);
-
-        let gameState = {
-    score: 0,
-    timeLeft: 60,
-    highScore: 0,
-    combo: 0,
-    isPlaying: false,
-    isPaused: false,
-    gameInterval: null,
-    spawnInterval: null,
-    dermamons: [],
-    balloons: [],
-    particles: [],
-    canvas: null,
-    ctx: null
-};
-
-// ========================================
-// GAME INITIALIZATION
-// ========================================
-function initGame() {
-    gameState.canvas = document.getElementById('gameCanvas');
-    if (!gameState.canvas) return;
-    
-    gameState.ctx = gameState.canvas.getContext('2d');
-    
-    // Load high score from localStorage
-    const savedHighScore = localStorage.getItem('dermamonHighScore');
-    if (savedHighScore) {
-        gameState.highScore = parseInt(savedHighScore);
-        document.getElementById('highScore').textContent = gameState.highScore;
-    }
-    
-    // Add click listener
-    gameState.canvas.addEventListener('click', handleCanvasClick);
-    
-    // Load leaderboard
-    loadLeaderboard();
-}
-
-// ========================================
-// GAME ENTITIES
-// ========================================
-class Dermamon {
-    constructor() {
-        this.x = Math.random() * (gameState.canvas.width - 80) + 40;
-        this.y = Math.random() * (gameState.canvas.height - 80) + 40;
-        this.size = 60;
-        this.speedX = (Math.random() - 0.5) * 4;
-        this.speedY = (Math.random() - 0.5) * 4;
-        this.emoji = '🧴';
-        this.hit = false;
-    }
-    
-    update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        
-        // Bounce off walls
-        if (this.x < this.size/2 || this.x > gameState.canvas.width - this.size/2) {
-            this.speedX *= -1;
-        }
-        if (this.y < this.size/2 || this.y > gameState.canvas.height - this.size/2) {
-            this.speedY *= -1;
-        }
-        
-        // Keep in bounds
-        this.x = Math.max(this.size/2, Math.min(gameState.canvas.width - this.size/2, this.x));
-        this.y = Math.max(this.size/2, Math.min(gameState.canvas.height - this.size/2, this.y));
-    }
-    
-    draw(ctx) {
-        ctx.font = `${this.size}px Arial`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(this.emoji, this.x, this.y);
-        
-        // Draw glow effect
-        if (!this.hit) {
-            ctx.shadowColor = '#6366f1';
-            ctx.shadowBlur = 15;
-            ctx.fillText(this.emoji, this.x, this.y);
-            ctx.shadowBlur = 0;
-        }
-    }
-    
-    isClicked(mx, my) {
-        const distance = Math.sqrt((mx - this.x) ** 2 + (my - this.y) ** 2);
-        return distance < this.size / 2;
-    }
-}
-
-class Balloon {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.size = 0;
-        this.maxSize = 50;
-        this.growing = true;
-        this.opacity = 1;
-    }
-    
-    update() {
-        if (this.growing) {
-            this.size += 5;
-            if (this.size >= this.maxSize) {
-                this.growing = false;
-            }
-        } else {
-            this.opacity -= 0.05;
-        }
-        return this.opacity > 0;
-    }
-    
-    draw(ctx) {
-        ctx.save();
-        ctx.globalAlpha = this.opacity;
-        ctx.fillStyle = '#4FC3F7';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Water droplets
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-        for (let i = 0; i < 5; i++) {
-            const angle = (Math.PI * 2 / 5) * i;
-            const dx = Math.cos(angle) * this.size * 0.6;
-            const dy = Math.sin(angle) * this.size * 0.6;
-            ctx.beginPath();
-            ctx.arc(this.x + dx, this.y + dy, 5, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-    }
-}
-
-class Particle {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.speedX = (Math.random() - 0.5) * 8;
-        this.speedY = (Math.random() - 0.5) * 8;
-        this.size = Math.random() * 10 + 5;
-        this.life = 1;
-        this.color = ['💧', '💦', '✨'][Math.floor(Math.random() * 3)];
-    }
-    
-    update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        this.speedY += 0.2; // Gravity
-        this.life -= 0.02;
-        return this.life > 0;
-    }
-    
-    draw(ctx) {
-        ctx.save();
-        ctx.globalAlpha = this.life;
-        ctx.font = `${this.size}px Arial`;
-        ctx.textAlign = 'center';
-        ctx.fillText(this.color, this.x, this.y);
-        ctx.restore();
-    }
-}
-
-// ========================================
-// GAME LOGIC
-// ========================================
-function startGame() {
-    if (gameState.isPlaying) return;
-    
-    gameState.isPlaying = true;
-    gameState.isPaused = false;
-    gameState.score = 0;
-    gameState.timeLeft = 60;
-    gameState.combo = 0;
-    gameState.dermamons = [];
-    gameState.balloons = [];
-    gameState.particles = [];
-    
-    updateScore();
-    
-    document.getElementById('startBtn').style.display = 'none';
-    document.getElementById('pauseBtn').style.display = 'inline-block';
-    
-    // Spawn initial Dermamons
-    for (let i = 0; i < 3; i++) {
-        gameState.dermamons.push(new Dermamon());
-    }
-    
-    // Game timer
-    gameState.gameInterval = setInterval(() => {
-        if (!gameState.isPaused) {
-            gameState.timeLeft--;
-            document.getElementById('gameTime').textContent = gameState.timeLeft;
-            
-            if (gameState.timeLeft <= 0) {
-                endGame();
-            }
-        }
-    }, 1000);
-    
-    // Spawn new Dermamons
-    gameState.spawnInterval = setInterval(() => {
-        if (!gameState.isPaused && gameState.dermamons.length < 5) {
-            gameState.dermamons.push(new Dermamon());
-        }
-    }, 3000);
-    
-    // Start game loop
-    gameLoop();
-}
-
-function pauseGame() {
-    gameState.isPaused = !gameState.isPaused;
-    document.getElementById('pauseBtn').textContent = gameState.isPaused ? 'Resume' : 'Pause';
-}
-
-function resetGame() {
-    endGame();
-    gameState.score = 0;
-    gameState.timeLeft = 60;
-    gameState.combo = 0;
-    updateScore();
-    clearCanvas();
-}
-
-function endGame() {
-    gameState.isPlaying = false;
-    clearInterval(gameState.gameInterval);
-    clearInterval(gameState.spawnInterval);
-    
-    document.getElementById('startBtn').style.display = 'inline-block';
-    document.getElementById('pauseBtn').style.display = 'none';
-    
-    // Save high score
-    if (gameState.score > gameState.highScore) {
-        gameState.highScore = gameState.score;
-        localStorage.setItem('dermamonHighScore', gameState.highScore);
-        document.getElementById('highScore').textContent = gameState.highScore;
-        showSuccess(`🎉 New High Score: ${gameState.highScore}!`);
-    }
-    
-    // Save to leaderboard
-    saveScore(gameState.score);
-    
-    // Show game over
-    const ctx = gameState.ctx;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-    ctx.fillRect(0, 0, gameState.canvas.width, gameState.canvas.height);
-    
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 48px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('Game Over!', gameState.canvas.width / 2, gameState.canvas.height / 2 - 50);
-    
-    ctx.font = '32px Arial';
-    ctx.fillText(`Final Score: ${gameState.score}`, gameState.canvas.width / 2, gameState.canvas.height / 2 + 10);
-    
-    ctx.font = '24px Arial';
-    ctx.fillText(`High Score: ${gameState.highScore}`, gameState.canvas.width / 2, gameState.canvas.height / 2 + 50);
-}
-
-function gameLoop() {
-    if (!gameState.isPlaying) return;
-    
-    clearCanvas();
-    
-    if (!gameState.isPaused) {
-        // Update and draw Dermamons
-        gameState.dermamons.forEach(d => {
-            d.update();
-            d.draw(gameState.ctx);
-        });
-        
-        // Update and draw balloons
-        gameState.balloons = gameState.balloons.filter(b => {
-            const alive = b.update();
-            if (alive) b.draw(gameState.ctx);
-            return alive;
-        });
-        
-        // Update and draw particles
-        gameState.particles = gameState.particles.filter(p => {
-            const alive = p.update();
-            if (alive) p.draw(gameState.ctx);
-            return alive;
-        });
-    } else {
-        // Draw paused state
-        gameState.dermamons.forEach(d => d.draw(gameState.ctx));
-        
-        gameState.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        gameState.ctx.fillRect(0, 0, gameState.canvas.width, gameState.canvas.height);
-        
-        gameState.ctx.fillStyle = 'white';
-        gameState.ctx.font = 'bold 48px Arial';
-        gameState.ctx.textAlign = 'center';
-        gameState.ctx.fillText('PAUSED', gameState.canvas.width / 2, gameState.canvas.height / 2);
-    }
-    
-    requestAnimationFrame(gameLoop);
-}
-
-function clearCanvas() {
-    const ctx = gameState.ctx;
-    
-    // Sky gradient
-    const gradient = ctx.createLinearGradient(0, 0, 0, gameState.canvas.height);
-    gradient.addColorStop(0, '#87CEEB');
-    gradient.addColorStop(1, '#E0F6FF');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, gameState.canvas.width, gameState.canvas.height);
-}
-
-function handleCanvasClick(e) {
-    if (!gameState.isPlaying || gameState.isPaused) return;
-    
-    const rect = gameState.canvas.getBoundingClientRect();
-    const scaleX = gameState.canvas.width / rect.width;
-    const scaleY = gameState.canvas.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
-    
-    let hit = false;
-    
-    gameState.dermamons = gameState.dermamons.filter(d => {
-        if (d.isClicked(x, y) && !d.hit) {
-            d.hit = true;
-            hit = true;
-            
-            // Create balloon splash
-            gameState.balloons.push(new Balloon(d.x, d.y));
-            
-            // Create particles
-            for (let i = 0; i < 15; i++) {
-                gameState.particles.push(new Particle(d.x, d.y));
-            }
-            
-            // Update score
-            gameState.combo++;
-            const points = 10 * gameState.combo;
-            gameState.score += points;
-            updateScore();
-            
-            // Show score popup
-            showScorePopup(d.x, d.y, `+${points}`);
-            
-            return false; // Remove hit Dermamon
-        }
-        return true;
-    });
-    
-    if (!hit) {
-        gameState.combo = 0;
-        document.getElementById('gameCombo').textContent = gameState.combo;
-    }
-}
-
-function updateScore() {
-    document.getElementById('gameScore').textContent = gameState.score;
-    document.getElementById('gameCombo').textContent = gameState.combo;
-}
-
-function showScorePopup(x, y, text) {
-    const ctx = gameState.ctx;
-    ctx.save();
-    ctx.fillStyle = '#10b981';
-    ctx.font = 'bold 32px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(text, x, y - 40);
-    ctx.restore();
-}
-
-// ========================================
-// LEADERBOARD
-// ========================================
-async function saveScore(score) {
-    try {
-        const res = await fetch(`${API_URL}/game/score`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': userToken ? `Bearer ${userToken}` : ''
-            },
-            body: JSON.stringify({
-                score: score,
-                game_type: 'balloon_hit',
-                user_id: currentUser || 'guest'
-            })
-        });
-        
-        if (res.ok) {
-            loadLeaderboard();
-        }
-    } catch (err) {
-        console.log('Failed to save score:', err);
-    }
-}
-
-async function loadLeaderboard() {
-    try {
-        const res = await fetch(`${API_URL}/game/leaderboard`);
-        const data = await res.json();
-        
-        if (data.success && data.leaderboard) {
-            displayLeaderboard(data.leaderboard);
-        }
-    } catch (err) {
-        console.log('Failed to load leaderboard');
-    }
-}
-
-function displayLeaderboard(scores) {
-    const list = document.getElementById('leaderboardList');
-    if (!list) return;
-    
-    const medals = ['🥇', '🥈', '🥉'];
-    
-    list.innerHTML = scores.slice(0, 10).map((s, i) => `
-        <div class="leaderboard-item">
-            <span class="leaderboard-rank">
-                ${i < 3 ? `<span class="medal">${medals[i]}</span>` : ''}${i + 1}
-            </span>
-            <span class="leaderboard-name">${s.user_id || 'Guest'}</span>
-            <span class="leaderboard-score">${s.score} pts</span>
-        </div>
-    `).join('');
-}
-
-function toggleLeaderboard() {
-    document.getElementById('gameLeaderboard').classList.toggle('hidden');
-}
-
-function showGame() {
-    document.getElementById('gameSection').classList.add('active');
-    document.getElementById('gameSection').scrollIntoView({behavior: 'smooth'});
-    
-    // Initialize game if not already done
-    if (!gameState.canvas) {
-        setTimeout(initGame, 100);
-    }
-}
-
-// Initialize game when page loads
-window.addEventListener('load', () => {
-    setTimeout(initGame, 500);
-});
-    </script>
+    <script src="config.js"></script>
+    <script src="drag.js"></script>
+    <script src="game.js"></script>
+    <script src="chat.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
