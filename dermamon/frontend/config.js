@@ -225,3 +225,74 @@ window.addEventListener('load', () => {
     checkAPIHealth();
     checkStoredLogin();
 });
+
+// Exit Feedback
+let feedbackGiven = false;
+let userRating = 0;
+
+function initStarRating() {
+    const stars = document.querySelectorAll('.star');
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            userRating = parseInt(this.dataset.rating);
+            document.getElementById('exitRating').value = userRating;
+            
+            stars.forEach((s, index) => {
+                if (index < userRating) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        });
+    });
+}
+
+function showExitFeedback() {
+    if (!feedbackGiven && !localStorage.getItem('feedbackGiven')) {
+        document.getElementById('exitFeedbackModal').classList.add('active');
+        initStarRating();
+    }
+}
+
+async function submitExitFeedback(e) {
+    e.preventDefault();
+    
+    const rating = document.getElementById('exitRating').value;
+    const comments = document.getElementById('exitComments').value;
+    
+    try {
+        // Save feedback (you can add API call here)
+        console.log('Feedback:', { rating, comments, userId: currentUser });
+        
+        feedbackGiven = true;
+        localStorage.setItem('feedbackGiven', 'true');
+        
+        showSuccess('Thank you for your feedback! 🙏');
+        document.getElementById('exitFeedbackModal').classList.remove('active');
+    } catch (err) {
+        showError('Failed to submit feedback');
+    }
+}
+
+function skipFeedback() {
+    feedbackGiven = true;
+    localStorage.setItem('feedbackGiven', 'true');
+    document.getElementById('exitFeedbackModal').classList.remove('active');
+}
+
+// Show feedback on page unload or navigation away
+window.addEventListener('beforeunload', function(e) {
+    if (!feedbackGiven && !localStorage.getItem('feedbackGiven')) {
+        showExitFeedback();
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+// Also show after 5 minutes of usage
+setTimeout(() => {
+    if (!feedbackGiven && !localStorage.getItem('feedbackGiven')) {
+        showExitFeedback();
+    }
+}, 300000); // 5 minutes

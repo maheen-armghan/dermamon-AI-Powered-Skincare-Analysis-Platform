@@ -24,7 +24,6 @@
             </button>
             <ul class="nav-links">
                 <li><a onclick="showSection('home')">Home</a></li>
-                <li><a onclick="showSection('reviews')">Feedback</a></li>
             </ul>
             <div id="authButtons">
                 <button class="btn btn-secondary" onclick="showModal('login')" id="loginBtn">Login</button>
@@ -45,7 +44,6 @@
         </div>
         <ul class="sidebar-links">
             <li><a onclick="showSection('home'); toggleSidebar();">Home</a></li>
-            <li><a onclick="showSection('reviews'); toggleSidebar();">Feedback</a></li>
             <li id="sidebarAuth">
                 <a onclick="showModal('login'); toggleSidebar();">Login</a>
                 <a onclick="showModal('signup'); toggleSidebar();">Sign Up</a>
@@ -156,21 +154,29 @@
             </section>
 
             <!-- Allergy Check Form -->
-            <section class="form-section" id="allergyCheckForm">
-                <button class="close-form" onclick="closeForm('allergyCheckForm')">×</button>
-                <h2>🩺 Allergy Detection</h2>
-                <form onsubmit="analyzeAllergy(event)">
-                    <div class="form-group">
-                        <label>Describe Symptoms</label>
-                        <textarea id="allergySymptoms" placeholder="e.g., Red rash, itching, burning..." rows="4" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Suspected Product/Ingredients</label>
-                        <textarea id="suspectedIngredients" placeholder="Product or ingredients..." rows="3"></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Analyze Allergy</button>
-                </form>
-            </section>
+<section class="form-section" id="allergyCheckForm">
+    <button class="close-form" onclick="closeForm('allergyCheckForm')">×</button>
+    <h2>🩺 Allergy Detection</h2>
+    <form onsubmit="analyzeAllergy(event)">
+        <div class="form-group">
+            <label>Upload Photo of Affected Area (Optional)</label>
+            <input type="file" id="allergyImage" accept="image/*" onchange="previewAllergyImage(event)">
+            <div id="imagePreview" style="margin-top: 1rem;"></div>
+        </div>
+        <div class="form-group">
+            <label>Describe Symptoms <span id="symptomsRequired">(Required)</span></label>
+            <textarea id="allergySymptoms" placeholder="e.g., Red rash, itching, burning..." rows="4"></textarea>
+            <small style="color: var(--text-light); font-size: 0.85rem;">
+                <span id="symptomsHint">Describe your symptoms in detail</span>
+            </small>
+        </div>
+        <div class="form-group">
+            <label>Suspected Product/Ingredients (Optional)</label>
+            <textarea id="suspectedIngredients" placeholder="Product or ingredients..." rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Analyze Allergy</button>
+    </form>
+</section>
 
             <!-- Feedback Section -->
             <section class="form-section" id="reviewsSection">
@@ -437,6 +443,41 @@
             </form>
         </div>
     </div>
+
+
+    <!-- Exit Feedback Modal -->
+<div class="modal" id="exitFeedbackModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Before You Go... 💭</h2>
+            <button class="modal-close" onclick="skipFeedback()">×</button>
+        </div>
+        <p style="margin-bottom: 1.5rem; color: var(--text-light);">
+            Help us improve! Please rate your experience:
+        </p>
+        <form onsubmit="submitExitFeedback(event)">
+            <div class="form-group">
+                <label>Rate Your Experience</label>
+                <div class="star-rating" id="starRating">
+                    <span class="star" data-rating="1">⭐</span>
+                    <span class="star" data-rating="2">⭐</span>
+                    <span class="star" data-rating="3">⭐</span>
+                    <span class="star" data-rating="4">⭐</span>
+                    <span class="star" data-rating="5">⭐</span>
+                </div>
+                <input type="hidden" id="exitRating" required>
+            </div>
+            <div class="form-group">
+                <label>Suggestions for Improvement (Optional)</label>
+                <textarea id="exitComments" placeholder="Tell us how we can improve..." rows="4"></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                <button type="button" class="btn btn-secondary" onclick="skipFeedback()">Skip</button>
+            </div>
+        </form>
+    </div>
+</div>
 
     <script src="config.js"></script>
     <script src="drag.js"></script>

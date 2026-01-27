@@ -1,3 +1,7 @@
+import google.generativeai as genai
+from PIL import Image
+import io
+import json
 import os
 import joblib
 import bcrypt
@@ -12,6 +16,15 @@ from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+# After this line:
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+
+# Add this:
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    print("✅ Gemini API configured successfully")
+else:
+    print("⚠️ Warning: GEMINI_API_KEY not found")
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -576,16 +589,17 @@ def analyze_allergy():
         suspected = data.get('suspected_ingredients', '').lower()
         image_data = data.get('image', None)
         
-        if not symptoms:
-            return jsonify({'error': 'Symptoms description required'}), 400
+        # Validate: either symptoms or image must be provided
+        if not symptoms and not image_data:
+            return jsonify({'error': 'Either symptoms or image required'}), 400
         
         # Analyze symptoms
         likely_culprits = []
-        for symptom, ingredients in ALLERGY_SYMPTOMS.items():
-            if symptom in symptoms:
-                likely_culprits.extend(ingredients)
-        
-        likely_culprits = list(set(likely_culprits))
+        if symptoms:
+            for symptom, ingredients in ALLERGY_SYMPTOMS.items():
+                if symptom in symptoms:
+                    likely_culprits.extend(ingredients)
+            likely_culprits = list(set(likely_culprits))
         
         # Get remedies
         remedies_list = []
@@ -596,38 +610,116 @@ def analyze_allergy():
                     'remedy': REMEDIES[culprit]
                 })
         
-        # AI image analysis (simulated)
+        # Real AI image analysis using Gemini
         image_analysis = None
-        if image_data:
+        if image_data and GEMINI_API_KEY:
+            try:
+                # Decode Base64 to image
+                image_bytes = base64.b64decode(image_data)
+                image = Image.open(io.BytesIO(image_bytes))
+                
+                # Initialize Gemini model
+                model = genai.GenerativeModel('gemini-2.5-flash')
+                
+                # Create analysis prompt
+                symptom_context = f"User reported symptoms: {symptoms}" if symptoms else "No symptoms described"
+                suspected_context = f"Suspected ingredients: {suspected}" if suspected else ""
+                
+                prompt = f"""
+                Analyze this skin condition image carefully.
+                {symptom_context}
+                {suspected_context}
+                
+                Provide a detailed dermatological analysis in this exact JSON format:
+                {{
+                    "severity": "mild/moderate/severe",
+                    "type": "condition name (e.g., contact dermatitis, eczema, allergic reaction)",
+                    "confidence": 85,
+                    "observations": ["observation 1", "observation 2", "observation 3"],
+                    "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
+                }}
+                
+                Be specific about visible symptoms like redness, swelling, texture changes, distribution pattern, etc.
+                Provide practical, actionable recommendations.
+                ONLY return valid JSON, no other text.
+                """
+                
+                # Get AI analysis
+                response = model.generate_content([prompt, image])
+                
+                # Parse response
+                response_text = response.text.strip()
+                
+                # Clean up markdown code blocks if present
+                if '```json' in response_text:
+                    response_text = response_text.split('```json')[1].split('```')[0].strip()
+                elif '```' in response_text:
+                    response_text = response_text.split('```')[1].split('```')[0].strip()
+                
+                # Parse JSON
+                image_analysis = json.loads(response_text)
+                
+                print(f"✅ Gemini analysis successful: {image_analysis['type']}")
+                
+            except json.JSONDecodeError as e:
+                print(f"JSON parsing error: {e}")
+                print(f"Response was: {response_text}")
+                image_analysis = {
+                    'severity': 'moderate',
+                    'type': 'analysis incomplete',
+                    'confidence': 50,
+                    'observations': ['Image received but could not be fully analyzed', 'Please consult a dermatologist'],
+                    'recommendations': ['Seek professional medical advice', 'Avoid scratching affected area']
+                }
+            except Exception as e:
+                print(f"Gemini API error: {e}")
+                image_analysis = {
+                    'severity': 'unknown',
+                    'type': 'analysis failed',
+                    'confidence': 0,
+                    'observations': ['Could not analyze image - API error'],
+                    'recommendations': ['Please try again', 'Consult a dermatologist for accurate diagnosis']
+                }
+        elif image_data and not GEMINI_API_KEY:
             image_analysis = {
-                'severity': 'moderate',
-                'type': 'contact dermatitis',
-                'confidence': 85.5,
-                'recommendations': [
-                    'Apply cool compress to affected area',
-                    'Use fragrance-free moisturizer',
-                    'Avoid scratching the affected area',
-                    'Consider antihistamine if itching persists'
-                ]
+                'severity': 'unknown',
+                'type': 'API key missing',
+                'confidence': 0,
+                'observations': ['Gemini API key not configured'],
+                'recommendations': ['Add GEMINI_API_KEY to .env file']
             }
+        
+        # If no symptoms were provided but we have image analysis, try to extract likely culprits
+        if not likely_culprits and image_analysis and image_analysis.get('observations'):
+            # Basic extraction from observations
+            likely_culprits = ['unknown allergen - see image analysis']
+        
+        # Default remedies if none found
+        if not remedies_list:
+            remedies_list = [{
+                'ingredient': 'general',
+                'remedy': 'Apply cool compress and use gentle, fragrance-free products'
+            }]
         
         return jsonify({
             'success': True,
-            'symptoms_detected': symptoms.split(','),
-            'likely_culprits': likely_culprits,
+            'symptoms_detected': symptoms.split(',') if symptoms else ['analyzed from image'],
+            'likely_culprits': likely_culprits if likely_culprits else ['See image analysis for details'],
             'remedies': remedies_list,
             'image_analysis': image_analysis,
             'general_advice': [
                 '🩺 Stop using the suspected product immediately',
                 '🧊 Apply cold compress to reduce inflammation',
                 '💧 Use gentle, fragrance-free products',
-                '👨‍⚕️ Consult a dermatologist if symptoms persist'
+                '👨‍⚕️ Consult a dermatologist if symptoms persist or worsen'
             ]
         })
     
     except Exception as e:
+        print(f"Error in analyze_allergy: {e}")
         return jsonify({'error': str(e)}), 500
-
+    
+    
 @app.route('/api/reviews', methods=['POST', 'OPTIONS'])
 @token_required
 def add_review(current_user):

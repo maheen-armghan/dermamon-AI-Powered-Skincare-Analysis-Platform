@@ -105,19 +105,39 @@ async function getRecommendations(e) {
     }
 }
 
-// Allergy Analysis
 async function analyzeAllergy(e) {
     e.preventDefault();
+    
+    const symptomsField = document.getElementById('allergySymptoms');
+    const imageFile = document.getElementById('allergyImage').files[0];
+    
+    // Validate: either symptoms or image must be provided
+    if (!symptomsField.value.trim() && !imageFile) {
+        showError('Please either describe symptoms or upload an image');
+        return;
+    }
+    
     document.getElementById('loading').classList.add('active');
-    document.getElementById('allergyCheckForm').style.display = 'none';
+    document.getElementById('allergyCheckForm').classList.remove('active'); // Changed from style.display
+
+    let imageBase64 = null;
+
+    if (imageFile) {
+        imageBase64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.readAsDataURL(imageFile);
+        });
+    }
 
     try {
         const res = await fetch(`${API_URL}/allergy/analyze`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
-                symptoms: document.getElementById('allergySymptoms').value,
-                suspected_ingredients: document.getElementById('suspectedIngredients').value
+                symptoms: symptomsField.value,
+                suspected_ingredients: document.getElementById('suspectedIngredients').value,
+                image: imageBase64
             })
         });
         const data = await res.json();
@@ -135,6 +155,19 @@ async function analyzeAllergy(e) {
         
         let details = `<h3>🔍 Likely Culprits</h3>`;
         details += `<p>${data.likely_culprits.join(', ')}</p>`;
+        
+        if (data.image_analysis) {
+            details += `<h3>📸 Image Analysis</h3>`;
+            details += `<p><strong>Severity:</strong> ${data.image_analysis.severity}</p>`;
+            details += `<p><strong>Type:</strong> ${data.image_analysis.type}</p>`;
+            details += `<p><strong>Confidence:</strong> ${data.image_analysis.confidence}%</p>`;
+            if (data.image_analysis.observations) {
+                details += `<p><strong>Observations:</strong></p><ul>`;
+                data.image_analysis.observations.forEach(o => details += `<li>${o}</li>`);
+                details += `</ul>`;
+            }
+        }
+        
         details += `<h3>💊 Remedies</h3>`;
         data.remedies.forEach(r => {
             details += `<p><strong>${r.ingredient}:</strong> ${r.remedy}</p>`;
@@ -145,9 +178,36 @@ async function analyzeAllergy(e) {
         
         document.getElementById('resultDetails').innerHTML = details;
     } catch (err) {
-        showError('Allergy analysis failed');
+        showError('Allergy analysis failed. Please try again.');
         document.getElementById('loading').classList.remove('active');
-        document.getElementById('allergyCheckForm').style.display = 'block';
+        document.getElementById('allergyCheckForm').classList.add('active');
+    }
+}
+
+function previewAllergyImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    const symptomsField = document.getElementById('allergySymptoms');
+    const symptomsRequired = document.getElementById('symptomsRequired');
+    const symptomsHint = document.getElementById('symptomsHint');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="max-width: 300px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">`;
+            
+            // Make symptoms optional when image is uploaded
+            symptomsField.removeAttribute('required');
+            symptomsRequired.textContent = '(Optional)';
+            symptomsHint.textContent = 'Image uploaded - symptoms are optional but help improve accuracy';
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '';
+        // Make symptoms required again if no image
+        symptomsField.setAttribute('required', 'required');
+        symptomsRequired.textContent = '(Required)';
+        symptomsHint.textContent = 'Describe your symptoms in detail';
     }
 }
 
@@ -176,3 +236,50 @@ async function submitReview(e) {
         showError('Failed to submit feedback. Please try again.');
     }
 }
+
+function previewImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="max-width: 300px; border-radius: 8px;">`;
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+// async function analyzeAllergy(e) {
+//     e.preventDefault();
+//     document.getElementById('loading').classList.add('active');
+//     document.getElementById('allergyCheckForm').style.display = 'none';
+
+//     const imageFile = document.getElementById('allergyImage').files[0];
+//     let imageBase64 = null;
+
+//     if (imageFile) {
+//         imageBase64 = await new Promise((resolve) => {
+//             const reader = new FileReader();
+//             reader.onload = () => resolve(reader.result.split(',')[1]);
+//             reader.readAsDataURL(imageFile);
+//         });
+//     }
+
+//     try {
+//         const res = await fetch(`${API_URL}/allergy/analyze`, {
+//             method: 'POST',
+//             headers: {'Content-Type': 'application/json'},
+//             body: JSON.stringify({
+//                 symptoms: document.getElementById('allergySymptoms').value,
+//                 suspected_ingredients: document.getElementById('suspectedIngredients').value,
+//                 image: imageBase64  // Send base64 image
+//             })
+//         });
+//         const data = await res.json();
+        
+//         // ... rest of your code
+//     } catch (err) {
+//         showError('Allergy analysis failed');
+//     }
+// }
