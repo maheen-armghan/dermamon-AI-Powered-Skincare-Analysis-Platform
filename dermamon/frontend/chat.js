@@ -1,15 +1,16 @@
 // Chat Functions
+// Chat Functions
 function toggleChat() {
     const chatWindow = document.getElementById('chatWindow');
-    const chatAssistant = document.getElementById('chatAssistant');
+    const chatWidget = document.getElementById('chatWidget');
     
     chatWindow.classList.toggle('active');
     
-    // Hide the bubble when chat is open
+    // Hide the widget when chat is open
     if (chatWindow.classList.contains('active')) {
-        chatAssistant.style.display = 'none';
+        chatWidget.style.display = 'none';
     } else {
-        chatAssistant.style.display = 'block';
+        chatWidget.style.display = 'block';
     }
 }
 

@@ -38,6 +38,26 @@ function toggleGame() {
     }
 }
 
+// Game Toggle
+function toggleGame() {
+    const gamePopup = document.getElementById('gamePopup');
+    const gameWidget = document.getElementById('gameWidget');
+    
+    gamePopup.classList.toggle('active');
+    
+    if (gamePopup.classList.contains('active')) {
+        gameWidget.style.display = 'none';
+        if (!gameState.canvas) {
+            setTimeout(initGame, 100);
+        }
+    } else {
+        gameWidget.style.display = 'block';
+        if (gameState.isPlaying) {
+            pauseGame();
+        }
+    }
+}
+
 // Initialize Game
 function initGame() {
     gameState.canvas = document.getElementById('gameCanvas');

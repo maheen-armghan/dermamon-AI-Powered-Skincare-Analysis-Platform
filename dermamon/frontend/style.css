@@ -999,4 +999,31 @@ textarea { resize: vertical; min-height: 100px; }
     .widget-content {
         padding: 1rem;
     }
+
+    .game-widget {
+        right: 20px;
+        bottom: 90px; /* Reduced from 140px */
+    }
+    
+    .chat-widget {
+        right: 20px;
+        bottom: 20px;
+    }
+    
+    /* Reduce widget size on mobile */
+    .widget-content {
+        padding: 0.75rem 1rem;
+    }
+    
+    .widget-emoji {
+        font-size: 1.2rem;
+    }
+    
+    .widget-text {
+        font-size: 0.9rem;
+    }
+    
+    .widget-icon {
+        font-size: 1.5rem;
+    }
 }

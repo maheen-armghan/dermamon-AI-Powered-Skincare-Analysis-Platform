@@ -870,64 +870,225 @@ def chat():
         message = data.get('message', '').lower()
         user_id = data.get('user_id', 'guest')
         
-        # Check if message mentions a product name
-        bot_response = None
+        # Step 1: Check our knowledge base first for specific matches
+        local_context = ""
+        matched_product = None
         
-        # Product database check
+        # Check if asking about specific products
         for product_key, product_info in PRODUCT_DATABASE.items():
             if product_key in message or any(word in message for word in product_key.split()):
-                # User asked about a specific product
-                bot_response = f"Great question about **{product_info['name']}**! 🧴\n\n"
-                bot_response += f"**Brand:** {product_info['brand']}\n"
-                bot_response += f"**Category:** {product_info['category']}\n"
-                bot_response += f"**Suitable for:** {', '.join(product_info['suitable_skin_types'])} skin\n\n"
-                bot_response += f"**Key ingredients include:** {', '.join(product_info['ingredients'].split(',')[:5])}\n\n"
-                
-                # Add recommendation based on skin type
-                if 'sensitive' in product_info['suitable_skin_types']:
-                    bot_response += "✨ This is a great choice for sensitive skin!\n"
-                if 'dry' in product_info['suitable_skin_types']:
-                    bot_response += "💧 Perfect for dry skin hydration!\n"
-                    
-                bot_response += "\nWould you like me to analyze this product in detail? Just click on 'Product Analysis' and enter its name!"
+                matched_product = product_info
+                local_context += f"\n\nProduct Match Found: {product_info['name']}\n"
+                local_context += f"Brand: {product_info['brand']}\n"
+                local_context += f"Category: {product_info['category']}\n"
+                local_context += f"Ingredients: {product_info['ingredients']}\n"
+                local_context += f"Suitable for: {', '.join(product_info['suitable_skin_types'])} skin\n"
+                local_context += f"Addresses: {', '.join(product_info['concerns'])}\n"
                 break
         
-        # If no product found, check for general queries
+        # Check if asking about specific ingredients
+        ingredient_matches = []
+        for ingredient, ing_data in INGREDIENT_DATA.items():
+            if ingredient in message:
+                ingredient_matches.append({
+                    'name': ingredient,
+                    'risk': ing_data['risk'],
+                    'beneficial': ing_data['beneficial'],
+                    'category': ing_data['category']
+                })
+        
+        if ingredient_matches:
+            local_context += "\n\nIngredient Information:\n"
+            for ing in ingredient_matches[:3]:  # Limit to 3 ingredients
+                local_context += f"- {ing['name'].title()}: "
+                local_context += f"Risk Level {ing['risk']}/100, "
+                local_context += f"Beneficial: {ing['beneficial']}, "
+                local_context += f"Category: {ing['category']}\n"
+        
+        # Check for skin type mentions
+        skin_type_context = ""
+        for skin_type, concerns in SKIN_TYPE_CONCERNS.items():
+            if skin_type in message:
+                skin_type_context += f"\n\n{skin_type.title()} Skin Should Avoid:\n"
+                skin_type_context += f"{', '.join(concerns)}\n"
+                break
+        
+        # Check for allergy/symptom mentions
+        symptom_context = ""
+        for symptom, culprits in ALLERGY_SYMPTOMS.items():
+            if symptom in message:
+                symptom_context += f"\n\n'{symptom}' is often caused by:\n"
+                symptom_context += f"{', '.join(culprits)}\n"
+        
+        # Step 2: Use Gemini with enhanced context from our database
+        if GEMINI_API_KEY:
+            try:
+                model = genai.GenerativeModel('gemini-1.5-flash')
+                
+                # Build comprehensive context with our data
+                system_context = f"""You are Dermamon 🧴, a friendly and expert skincare assistant AI.
+
+YOUR KNOWLEDGE BASE:
+{'-' * 50}
+
+PRODUCTS YOU KNOW IN DETAIL:
+1. CeraVe Moisturizing Cream
+   - Great for: Dry, sensitive skin
+   - Key ingredients: Ceramides (NP, AP, EOP), Hyaluronic Acid, Glycerin
+   - Benefits: Repairs skin barrier, intense hydration
+   - Safe for: Eczema, sensitive skin
+
+2. CeraVe Hydrating Cleanser
+   - Great for: Dry, normal, sensitive skin
+   - Key ingredients: Ceramides, Hyaluronic Acid
+   - Benefits: Gentle cleansing without stripping
+
+3. Neutrogena Hydro Boost Water Gel
+   - Great for: All skin types
+   - Key ingredients: Hyaluronic Acid, Glycerin
+   - Benefits: Lightweight hydration, oil-free
+
+4. La Roche-Posay Toleriane Double Repair
+   - Great for: Sensitive, irritated skin
+   - Key ingredients: Niacinamide, Ceramides, Prebiotic
+   - Benefits: Repairs barrier, reduces redness
+
+5. The Ordinary Niacinamide 10% + Zinc 1%
+   - Great for: Oily, acne-prone skin
+   - Key ingredients: Niacinamide, Zinc PCA
+   - Benefits: Oil control, minimizes pores, reduces breakouts
+
+INGREDIENT KNOWLEDGE:
+- Niacinamide (Risk: 10/100): Brightening, oil control, pore minimizing, anti-inflammatory
+- Hyaluronic Acid (Risk: 5/100): Holds 1000x its weight in water, plumping, hydration
+- Retinol (Risk: 40/100): Anti-aging powerhouse, but can irritate - start slow, use sunscreen
+- Ceramides (Risk: 10/100): Lipids that repair skin barrier, essential for all skin types
+- Salicylic Acid (Risk: 30/100): BHA exfoliant, unclogs pores, great for acne
+- Vitamin C (Risk: 15/100): Antioxidant, brightening, protects from free radicals
+- Glycerin (Risk: 5/100): Humectant, draws moisture into skin
+
+HARMFUL INGREDIENTS TO AVOID:
+- Parabens (Risk: 70/100): Preservatives, hormone disruptors
+- Sulfates/SLS (Risk: 65/100): Harsh surfactants, strip natural oils
+- Fragrance/Parfum (Risk: 60/100): Common allergen, irritant
+- Alcohol Denat (Risk: 50/100): Drying, especially bad for dry/sensitive skin
+
+SKIN TYPE SPECIFIC ADVICE:
+- Sensitive Skin: Avoid fragrance, alcohol, sulfates, retinol, essential oils
+- Dry Skin: Avoid alcohol, sulfates, use ceramides, hyaluronic acid, glycerin
+- Oily Skin: Avoid heavy oils (coconut, palm), use niacinamide, salicylic acid
+- Acne-Prone: Avoid coconut oil, use salicylic acid, niacinamide, benzoyl peroxide
+
+ALLERGY SYMPTOMS & CULPRITS:
+- Redness → Usually from: fragrance, alcohol, essential oils, sulfates
+- Itching → Usually from: fragrance, parabens, formaldehyde, preservatives
+- Burning → Usually from: alcohol, fragrance, acids (if too strong), retinol
+- Rash → Usually from: fragrance, preservatives, dyes, sulfates
+
+{'-' * 50}
+
+CONTEXT FROM USER'S QUESTION:
+{local_context}
+{skin_type_context}
+{symptom_context}
+
+YOUR PERSONALITY:
+- Friendly, warm, encouraging
+- Use emojis moderately (1-2 per response)
+- Be concise (2-5 sentences unless explaining complex topics)
+- Sound human, not robotic
+- Show enthusiasm about good products/ingredients
+- Be cautious but not alarmist about harmful ingredients
+- Always encourage patch testing new products
+
+RESPONSE GUIDELINES:
+- If asked about a product you know: Give specific details from YOUR KNOWLEDGE BASE above
+- If asked about ingredients: Use the risk scores and benefits from YOUR DATA
+- If user mentions symptoms: Reference the allergy culprits from YOUR DATABASE
+- Always encourage using the "Product Analysis" feature for detailed safety checks
+- If you don't have specific info, be honest but helpful
+- Keep responses conversational and natural
+
+Now respond to the user's message below:
+"""
+
+                # Generate response with full context
+                full_prompt = f"{system_context}\n\nUser: {message}\n\nDermamon:"
+                
+                response = model.generate_content(full_prompt)
+                bot_response = response.text.strip()
+                
+                # Add suggestion to use features if relevant
+                if any(word in message for word in ['analyze', 'check', 'safe', 'test']):
+                    if 'Product Analysis' not in bot_response:
+                        bot_response += "\n\n💡 Want a detailed analysis? Click 'Product Analysis' to check ingredients!"
+                
+                print(f"✅ Gemini chat response generated (with trained data)")
+                
+                return jsonify({
+                    'success': True,
+                    'response': bot_response,
+                    'powered_by': 'Gemini AI + Dermamon Database',
+                    'matched_product': matched_product['name'] if matched_product else None
+                })
+                
+            except Exception as e:
+                print(f"Gemini chat error: {e}")
+                # Fall through to rule-based fallback
+        
+        # Step 3: Fallback to rule-based responses
+        bot_response = None
+        
+        # Product-specific responses
+        if matched_product:
+            bot_response = f"Great question about **{matched_product['name']}**! 🧴\n\n"
+            bot_response += f"**Brand:** {matched_product['brand']}\n"
+            bot_response += f"**Category:** {matched_product['category']}\n"
+            bot_response += f"**Suitable for:** {', '.join(matched_product['suitable_skin_types'])} skin\n\n"
+            bot_response += f"**Key ingredients:** {', '.join(matched_product['ingredients'].split(',')[:4])}\n\n"
+            
+            if 'sensitive' in matched_product['suitable_skin_types']:
+                bot_response += "✨ Great for sensitive skin!\n"
+            if 'dry' in matched_product['suitable_skin_types']:
+                bot_response += "💧 Perfect for hydration!\n"
+            if 'acne' in matched_product['suitable_skin_types']:
+                bot_response += "🎯 Excellent for acne-prone skin!\n"
+                
+            bot_response += "\nWant a detailed safety analysis? Click 'Product Analysis'!"
+        
+        # General conversation responses
         if not bot_response:
             responses = {
-                'hello': 'Hi there! 👋 I\'m Dermamon, your skincare assistant. How can I help you today?',
-                'hi': 'Hello! 😊 What would you like to know about skincare products?',
-                'hey': 'Hey! 🧴 Ask me about any skincare product or ingredient!',
-                'help': 'I can help you with:\n• Product ingredient analysis\n• Skincare recommendations\n• Allergy warnings\n• Skin type advice\n• Product information\n\nJust ask me anything!',
-                
-                # Product queries
-                'cerave': f"CeraVe makes excellent products! I know about CeraVe Moisturizing Cream and CeraVe Hydrating Cleanser. Both are great for dry and sensitive skin. Which one would you like to know more about?",
-                'neutrogena': "Neutrogena has many great products! The Hydro Boost Water Gel is particularly popular for hydration. Want to know more about it?",
-                'ordinary': "The Ordinary's Niacinamide 10% + Zinc 1% is excellent for oily and acne-prone skin! It helps control oil and minimize pores. Should I tell you more?",
-                'la roche': "La Roche-Posay Toleriane Double Repair is perfect for sensitive skin! It contains niacinamide and ceramides. Want details?",
-                'la roche-posay': "La Roche-Posay Toleriane Double Repair is perfect for sensitive skin! It contains niacinamide and ceramides. Want details?",
+                'hello': 'Hi there! 👋 I\'m Dermamon, your skincare expert. How can I help you today?',
+                'hi': 'Hello! 😊 What skincare questions do you have for me?',
+                'hey': 'Hey! 🧴 Ready to talk skincare? Ask me anything!',
+                'help': 'I can help with:\n• Product & ingredient analysis\n• Personalized recommendations\n• Allergy detection\n• Skin type advice\n\nWhat interests you? 💡',
                 
                 # Ingredient queries
-                'niacinamide': 'Niacinamide is amazing! It helps with:\n• Oil control\n• Pore minimization\n• Brightening\n• Strengthening skin barrier\n\nGreat for most skin types, especially oily and acne-prone!',
-                'hyaluronic': 'Hyaluronic acid is a superstar hydrator! It can hold 1000x its weight in water. Perfect for all skin types, especially dry skin. 💧',
-                'retinol': 'Retinol is powerful for anti-aging! But start slowly:\n• Use 2-3x per week initially\n• Always use sunscreen\n• May cause initial irritation\n• Not for sensitive skin beginners',
-                'vitamin c': 'Vitamin C brightens and protects! Look for L-Ascorbic Acid. Use in the morning with sunscreen for best results. ☀️',
+                'niacinamide': 'Niacinamide is amazing! 🌟 It brightens skin, controls oil, minimizes pores, and reduces inflammation. Great for most skin types, especially oily and acne-prone. Want product recommendations with niacinamide?',
+                'hyaluronic': 'Hyaluronic acid is a hydration superstar! 💧 It holds 1000x its weight in water, plumps skin, and works for ALL skin types. Found in many moisturizers and serums. Need product suggestions?',
+                'retinol': 'Retinol is the gold standard for anti-aging! ✨ But start slowly (2-3x per week), always use sunscreen, and expect some initial irritation. Not ideal for sensitive skin beginners. Want gentle alternatives?',
+                'vitamin c': 'Vitamin C brightens, protects, and fights aging! ☀️ Look for L-Ascorbic Acid. Use in the morning with sunscreen for best results. Can be unstable, so store properly. Need product picks?',
                 
                 # Skin type queries
-                'acne': 'For acne-prone skin, look for:\n• Salicylic acid\n• Niacinamide\n• Benzoyl peroxide\n• Tea tree oil\n\nAvoid heavy oils like coconut oil. Want product recommendations?',
-                'dry': 'For dry skin, seek:\n• Hyaluronic acid\n• Glycerin\n• Ceramides\n• Shea butter\n\nAvoid alcohol and sulfates. Need recommendations?',
-                'oily': 'For oily skin, use:\n• Niacinamide\n• Salicylic acid\n• Lightweight gel moisturizers\n• Oil-free products\n\nShall I recommend some products?',
-                'sensitive': 'For sensitive skin, choose:\n• Fragrance-free products\n• Centella asiatica\n• Colloidal oatmeal\n• Minimal ingredients\n\nWant gentle product suggestions?',
+                'acne': 'For acne-prone skin: ✨\n• Look for: Salicylic acid, niacinamide, benzoyl peroxide\n• Avoid: Heavy oils (coconut, palm)\n\nThe Ordinary Niacinamide is great! Want more recommendations?',
+                'dry': 'For dry skin: 💧\n• Look for: Hyaluronic acid, ceramides, glycerin, shea butter\n• Avoid: Alcohol, sulfates\n\nCeraVe Moisturizing Cream is perfect! Want more options?',
+                'oily': 'For oily skin: 🎯\n• Look for: Niacinamide, salicylic acid, lightweight gels\n• Avoid: Heavy oils, rich creams\n\nNeutrogena Hydro Boost is great! Need more picks?',
+                'sensitive': 'For sensitive skin: 🛡️\n• Look for: Fragrance-free, centella, oatmeal, minimal ingredients\n• Avoid: Fragrance, alcohol, sulfates, essential oils\n\nLa Roche-Posay Toleriane is perfect! Want more?',
+                
+                # Brand queries
+                'cerave': 'CeraVe is excellent! 🧴 Their Moisturizing Cream and Hydrating Cleanser are dermatologist favorites. Both contain ceramides and hyaluronic acid. Great for dry and sensitive skin. Which product interests you?',
+                'neutrogena': 'Neutrogena has great options! 💙 The Hydro Boost line is super popular for hydration. Oil-free and works for all skin types. Want specific recommendations?',
+                'ordinary': 'The Ordinary is amazing for affordable actives! 🧪 Their Niacinamide 10% + Zinc 1% is a cult favorite for oily/acne-prone skin. Want to know about other products?',
                 
                 # Actions
-                'recommend': 'I\'d be happy to recommend products! What\'s your skin type and main concern? Or click on "Recommendations" to get personalized suggestions!',
-                'analyze': 'I can analyze any product! Just click on "Product Analysis" and paste the product name or ingredient list. I\'ll give you a detailed safety assessment! 🔍',
-                'product': 'Sure! Tell me the product name, or click "Product Analysis" to enter it. I can check:\n• Ingredient safety\n• Skin type compatibility\n• Potential allergens\n• Risk assessment',
+                'recommend': 'I\'d love to help! 💡 Click "Recommendations" for personalized product suggestions based on your skin type and concerns!',
+                'analyze': 'I can analyze any product! 🔍 Click "Product Analysis" and enter the product name or ingredient list. I\'ll give you a detailed safety assessment!',
+                'allergy': 'Concerned about allergies? 🩺 Click "Allergy Detection" to analyze symptoms and identify potential culprits. You can even upload a photo!',
                 
-                # Fun
-                'game': '🎮 Want to play? Click on the game bubble in the bottom right corner! Try to splash Dermamon with water balloons. It gets faster over time!',
-                'thank': 'You\'re welcome! 😊 I\'m always here to help with skincare questions!',
-                'thanks': 'Happy to help! Feel free to ask me anything else! 🧴',
+                # Thanks
+                'thank': 'You\'re so welcome! 😊 I\'m always here to help with your skincare journey!',
+                'thanks': 'Happy to help! 🧴 Feel free to ask me anything else about skincare!',
             }
             
             # Find matching response
@@ -936,20 +1097,23 @@ def chat():
                     bot_response = responses[key]
                     break
             
-            # Default response if nothing matches
+            # Default response
             if not bot_response:
                 if '?' in message:
-                    bot_response = 'I\'m here to help with skincare questions! Ask me about:\n• Specific products (CeraVe, Neutrogena, etc.)\n• Ingredients (niacinamide, retinol, etc.)\n• Skin concerns (acne, dryness, etc.)\n• Product recommendations\n\nWhat would you like to know? 🧴'
+                    bot_response = 'I\'m here to help with skincare! 🧴 Ask me about:\n• Specific products (CeraVe, Neutrogena, etc.)\n• Ingredients (niacinamide, retinol, etc.)\n• Your skin concerns (acne, dryness, etc.)\n\nWhat would you like to know?'
                 else:
-                    bot_response = 'I\'m your skincare assistant! I can help you:\n✨ Analyze products and ingredients\n💡 Get personalized recommendations\n🩺 Check for allergens\n🎮 Play fun games\n\nWhat would you like to explore?'
+                    bot_response = 'I\'m your skincare expert! 🧴 I can:\n✨ Analyze products & ingredients\n💡 Give personalized recommendations\n🩺 Help identify allergens\n🎮 Plus, there\'s a fun game!\n\nWhat interests you?'
         
         return jsonify({
             'success': True,
-            'response': bot_response
+            'response': bot_response,
+            'powered_by': 'Dermamon Knowledge Base'
         })
     
     except Exception as e:
+        print(f"Error in chat: {e}")
         return jsonify({'error': str(e)}), 500
+    
 if __name__ == '__main__':
     print("\n" + "="*50)
     print("🚀 Starting Dermamon API...")
