@@ -8,10 +8,10 @@
 </head>
 <body>
     <!-- API Status -->
-    <div class="api-status">
+    <!-- <div class="api-status">
         <span class="status-dot status-offline" id="statusDot"></span>
         <span id="statusText">Connecting...</span>
-    </div>
+    </div> -->
 
     <!-- Navigation -->
     <nav>
@@ -236,55 +236,121 @@
         </section>
 
         <!-- About Section -->
-        <section class="about-section">
-            <div class="about-container">
-                <div class="about-header">
-                    <h2>Why Choose Dermamon? 🧴</h2>
-                    <p class="about-subtitle">Your trusted AI-powered skincare companion for safer, smarter beauty choices</p>
-                </div>
-                
-                <div class="about-features">
-                    <div class="about-card">
+<section class="about-section">
+    <div class="about-container">
+        <!-- Decorative background elements -->
+        <div class="about-bg-decoration"></div>
+        
+        <div class="about-header">
+            <span class="about-badge">TRUSTED BY THOUSANDS</span>
+            <h2>Why Choose Dermamon?</h2>
+            <p class="about-subtitle">Your trusted AI-powered skincare companion for safer, smarter beauty choices</p>
+        </div>
+        
+        <div class="about-features">
+            <div class="about-card">
+                <div class="about-card-header">
+                    <div class="about-card-icon-wrapper">
                         <div class="about-card-icon">🤖</div>
-                        <h3>AI-Powered Analysis</h3>
-                        <p>Our advanced machine learning models analyze thousands of cosmetic ingredients to provide accurate safety assessments tailored specifically to your unique skin type and concerns.</p>
                     </div>
-                    
-                    <div class="about-card">
-                        <div class="about-card-icon">🛡️</div>
-                        <h3>Allergy Detection</h3>
-                        <p>Identify potential allergens before they harm your skin. Our intelligent system helps you avoid harmful reactions by analyzing your symptoms and product ingredients.</p>
-                    </div>
-                    
-                    <div class="about-card">
-                        <div class="about-card-icon">📊</div>
-                        <h3>Detailed Reports</h3>
-                        <p>Get comprehensive breakdowns of beneficial and potentially harmful ingredients with clear risk scores, confidence levels, and personalized recommendations for your skin health.</p>
-                    </div>
-                    
-                    <div class="about-card">
-                        <div class="about-card-icon">💬</div>
-                        <h3>Smart Chat Assistant</h3>
-                        <p>Ask Dermamon anything about skincare, products, or ingredients and receive instant expert answers. It's like having a dermatologist in your pocket, available 24/7.</p>
-                    </div>
+                    <h3>AI-Powered Analysis</h3>
                 </div>
-
-                <div class="about-stats">
-                    <div class="stat-item">
-                        <div class="stat-number">10,000+</div>
-                        <div class="stat-label">Ingredients Analyzed</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number">95%</div>
-                        <div class="stat-label">Accuracy Rate</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number">24/7</div>
-                        <div class="stat-label">Available Support</div>
-                    </div>
+                <p>Our advanced machine learning models analyze thousands of cosmetic ingredients to provide accurate safety assessments tailored specifically to your unique skin type and concerns.</p>
+                <div class="card-footer-link">
+                    <span onclick="showProductAnalysis()">Try Analysis →</span>
                 </div>
             </div>
-        </section>
+            
+            <div class="about-card">
+                <div class="about-card-header">
+                    <div class="about-card-icon-wrapper">
+                        <div class="about-card-icon">🛡️</div>
+                    </div>
+                    <h3>Allergy Detection</h3>
+                </div>
+                <p>Identify potential allergens before they harm your skin. Our intelligent system helps you avoid harmful reactions by analyzing your symptoms and product ingredients.</p>
+                <div class="card-footer-link">
+                    <span onclick="showAllergyCheck()">Check Allergies →</span>
+                </div>
+            </div>
+            
+            <div class="about-card">
+                <div class="about-card-header">
+                    <div class="about-card-icon-wrapper">
+                        <div class="about-card-icon">📊</div>
+                    </div>
+                    <h3>Detailed Reports</h3>
+                </div>
+                <p>Get comprehensive breakdowns of beneficial and potentially harmful ingredients with clear risk scores, confidence levels, and personalized recommendations for your skin health.</p>
+                <div class="card-footer-link">
+                    <span onclick="showProductAnalysis()">View Sample →</span>
+                </div>
+            </div>
+            
+            <div class="about-card">
+                <div class="about-card-header">
+                    <div class="about-card-icon-wrapper">
+                        <div class="about-card-icon">💬</div>
+                    </div>
+                    <h3>Smart Chat Assistant</h3>
+                </div>
+                <p>Ask Dermamon anything about skincare, products, or ingredients and receive instant expert answers. It's like having a dermatologist in your pocket, available 24/7.</p>
+                <div class="card-footer-link">
+                    <span onclick="toggleChat()">Start Chatting →</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-stats">
+            <div class="stat-item">
+                <div class="stat-icon">🧪</div>
+                <div class="stat-content">
+                    <div class="stat-number">10,000+</div>
+                    <div class="stat-label">Ingredients Analyzed</div>
+                </div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Available Support</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trust indicators -->
+        <div class="trust-section">
+            <p class="trust-title">Trusted Features</p>
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <span class="trust-icon">✓</span>
+                    <span>AI-Powered</span>
+                </div>
+                <div class="trust-badge">
+                    <span class="trust-icon">✓</span>
+                    <span>Science-Backed</span>
+                </div>
+                <div class="trust-badge">
+                    <span class="trust-icon">✓</span>
+                    <span>Privacy Focused</span>
+                </div>
+                <div class="trust-badge">
+                    <span class="trust-icon">✓</span>
+                    <span>Free to Use</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
     </div>
 
     <!-- Footer -->
@@ -300,12 +366,10 @@
                     <h4>Quick Links</h4>
                     <ul>
                         <li><a onclick="showSection('home')">Home</a></li>
-                        <li><a onclick="showSection('reviews')">Feedback</a></li>
-                        <li><a onclick="showProductAnalysis()">Product Analysis</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
-                    <h4>Contact</h4>
+                    <h4>Contact Us</h4>
                     <p>Email: support@dermamon.com</p>
                     <p>Follow us on social media</p>
                 </div>
